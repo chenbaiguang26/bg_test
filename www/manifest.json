@@ -1,0 +1,17 @@
+{
+  "name": "贪吃蛇游戏",
+  "short_name": "SnakeGame",
+  "description": "经典贪吃蛇游戏，支持方向键控制",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#00ff88",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
