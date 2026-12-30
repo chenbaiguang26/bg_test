@@ -77,6 +77,31 @@
             border-radius: 8px;
             background: #1a1a1a;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            width: min(88vw, 500px);
+            height: auto;
+            touch-action: none;
+        }
+
+        @media (max-width: 520px) {
+            .game-container {
+                padding: 16px;
+                gap: 14px;
+                width: 100%;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .score-board {
+                gap: 20px;
+                font-size: 1rem;
+            }
+
+            button {
+                padding: 10px 28px;
+                font-size: 1rem;
+            }
         }
 
         button {
@@ -107,12 +132,22 @@
             left: 50%;
             transform: translate(-50%, -50%);
             text-align: center;
-            padding: 40px 60px;
+            padding: 28px 32px;
+            max-width: 86vw;
+            box-sizing: border-box;
             background: rgba(0, 0, 0, 0.9);
             border-radius: 16px;
             border: 2px solid #ff4757;
             box-shadow: 0 8px 32px rgba(255, 71, 87, 0.3);
             animation: fadeIn 0.3s ease;
+        }
+
+        .game-over button {
+            white-space: nowrap;
+        }
+
+        .game-over p {
+            white-space: nowrap;
         }
 
         @keyframes fadeIn {
@@ -128,8 +163,9 @@
 
         .game-over h2 {
             color: #ff4757;
-            font-size: 2.5rem;
+            font-size: 2rem;
             margin-bottom: 20px;
+            white-space: nowrap;
         }
 
         .game-over p {
@@ -140,6 +176,12 @@
 
         .hidden {
             display: none;
+        }
+
+        .hint {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
         }
     </style>
 </head>
@@ -159,6 +201,8 @@
         </div>
 
         <canvas id="gameCanvas" width="500" height="500"></canvas>
+
+        <p id="hint" class="hint">滑动屏幕控制方向，开始游戏</p>
         
         <button id="restartBtn">重新开始</button>
     </div>
@@ -188,6 +232,7 @@
         let highScore = 0;
         let gameLoop = null;
         let gameOver = false;
+        let started = false;
         
         // DOM元素
         const scoreElement = document.getElementById('score');
@@ -196,6 +241,7 @@
         const restartBtn = document.getElementById('restartBtn');
         const restartBtnModal = document.getElementById('restartBtnModal');
         const gameOverModal = document.getElementById('gameOverModal');
+        const hintElement = document.getElementById('hint');
         
         // 初始化游戏
         function initGame() {
@@ -209,6 +255,10 @@
             // 重置方向
             direction = 'right';
             nextDirection = 'right';
+
+            // 等待玩家第一次滑动/按键后再开始移动
+            started = false;
+            hintElement.classList.remove('hidden');
             
             // 重置分数
             score = 0;
@@ -221,11 +271,21 @@
             gameOver = false;
             gameOverModal.classList.add('hidden');
             
+            // 先画出初始画面（等待玩家滑动时也能看到棋盘和蛇）
+            draw();
+            
             // 开始游戏循环
             if (gameLoop) clearInterval(gameLoop);
             gameLoop = setInterval(update, 150);
         }
         
+        // 玩家首次输入后开始移动
+        function markStarted() {
+            if (started) return;
+            started = true;
+            hintElement.classList.add('hidden');
+        }
+
         // 生成食物（随机位置，不与蛇身重叠）
         function spawnFood() {
             let newFood;
@@ -241,7 +301,7 @@
         
         // 更新游戏状态
         function update() {
-            if (gameOver) return;
+            if (gameOver || !started) return;
             
             // 更新方向（防止原地掉头）
             direction = nextDirection;
@@ -441,8 +501,44 @@
                     if (direction !== 'left') nextDirection = 'right';
                     break;
             }
+            if ('ArrowUp ArrowDown ArrowLeft ArrowRight w W s S a A d D'.split(' ').includes(e.key)) {
+                markStarted();
+            }
         });
         
+        // 触摸滑动控制（手机端）
+        let touchStartX = 0;
+        let touchStartY = 0;
+        const SWIPE_THRESHOLD = 24;
+
+        canvas.addEventListener('touchstart', (e) => {
+            const t = e.changedTouches[0];
+            touchStartX = t.clientX;
+            touchStartY = t.clientY;
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', (e) => {
+            const t = e.changedTouches[0];
+            const dx = t.clientX - touchStartX;
+            const dy = t.clientY - touchStartY;
+
+            if (Math.abs(dx) < SWIPE_THRESHOLD && Math.abs(dy) < SWIPE_THRESHOLD) return;
+
+            if (Math.abs(dx) > Math.abs(dy)) {
+                if (dx > 0 && direction !== 'left') nextDirection = 'right';
+                if (dx < 0 && direction !== 'right') nextDirection = 'left';
+            } else {
+                if (dy > 0 && direction !== 'up') nextDirection = 'down';
+                if (dy < 0 && direction !== 'down') nextDirection = 'up';
+            }
+
+            markStarted();
+        }, { passive: true });
+
         // 重新开始按钮事件
         restartBtn.addEventListener('click', initGame);
         restartBtnModal.addEventListener('click', initGame);

@@ -1,0 +1,29 @@
+{
+  "name": "git",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "tauri": "tauri",
+    "desktop:dev": "tauri dev",
+    "android:init": "tauri android init",
+    "android:dev": "tauri android dev",
+    "android:build": "tauri android build --apk",
+    "android:build:debug": "tauri android build --apk --debug"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chenbaiguang26/bg_test.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/chenbaiguang26/bg_test/issues"
+  },
+  "homepage": "https://github.com/chenbaiguang26/bg_test#readme",
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}
